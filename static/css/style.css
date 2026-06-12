@@ -118,7 +118,10 @@ header .subtitle {
     display: grid;
     grid-template-columns: 320px 1fr;
     gap: 1.75rem;
-    align-items: start;
+}
+
+.workspace.full-width {
+    grid-template-columns: 1fr;
 }
 
 @media (max-width: 1024px) {
@@ -234,7 +237,7 @@ header .subtitle {
 
 .workflow-step-item {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.75rem;
     background-color: rgba(255, 255, 255, 0.02);
     border: 1px solid var(--border-color);
@@ -403,6 +406,41 @@ header .subtitle {
     color: var(--accent-crimson);
 }
 
+.input-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+#analyzeForm {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    flex: 1;
+}
+
+#analyzeForm .btn-primary {
+    margin-top: auto;
+}
+
+.upload-error-msg {
+    margin-top: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    background-color: rgba(220, 38, 38, 0.1);
+    border: 1px solid rgba(220, 38, 38, 0.2);
+    color: #fca5a5;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: var(--transition-smooth);
+}
+
+.upload-error-msg::before {
+    content: "⚠️";
+    font-size: 1rem;
+}
+
 /* Buttons */
 .btn-primary {
     background: linear-gradient(135deg, var(--accent-purple), #6366f1);
@@ -445,6 +483,20 @@ header .subtitle {
 
 .btn-secondary:hover {
     background-color: rgba(255, 255, 255, 0.12);
+}
+
+.btn-secondary.btn-highlight {
+    background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
+    border: none;
+}
+
+.btn-secondary.btn-highlight:hover {
+    background: linear-gradient(135deg, #06b6d4, #0369a1);
+    box-shadow: 0 4px 12px rgba(8, 145, 178, 0.45);
+}
+
+.btn-secondary.btn-highlight:active {
+    transform: translateY(0);
 }
 
 .btn-small {
@@ -622,6 +674,14 @@ header .subtitle {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.header-action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
 }
 
 .dashboard-grid {
@@ -781,8 +841,8 @@ header .subtitle {
     white-space: pre-line;
 }
 
-/* Gap Analysis Dashboard component */
 .gap-analysis-card {
+    grid-column: 1 / -1;
     display: flex;
     flex-direction: column;
     gap: 1.75rem;

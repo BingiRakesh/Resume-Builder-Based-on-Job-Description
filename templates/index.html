@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/style.css?v=1.8">
 </head>
 <body>
     <div class="glow-bg"></div>
@@ -18,78 +18,78 @@
         <header>
             <div class="logo">
                 <span class="logo-icon">✦</span>
-                <h1>ATS Resume Architect</h1>
+                <h1>AI Resume Enhancer</h1>
             </div>
-            <p class="subtitle">Multi-Agent AI Resume Optimization Pipeline</p>
+            <p class="subtitle">Improve your resume to match the job description instantly</p>
         </header>
 
         <!-- Main Workspace -->
         <main class="workspace">
             
             <!-- Sidebar Setup & Workflow Process -->
-            <section class="panel config-panel">
+            <section class="panel config-panel" id="configPanel">
                 <div class="panel-header">
                     <span class="icon">⚙️</span>
-                    <h2>Pipeline Workflow</h2>
+                    <h2>How It Works</h2>
                 </div>
                 
                 <div class="pipeline-description">
-                    <p class="helper-text-workflow">This pipeline uses a multi-agent system to analyze and optimize your resume for the target job description.</p>
+                    <p class="helper-text-workflow">Our AI assistants read your resume, find what's missing, and rewrite it to match the job description.</p>
                 </div>
                 
                 <div class="workflow-steps-list">
                     <div class="workflow-step-item">
                         <span class="step-num">1</span>
                         <div class="step-desc">
-                            <h4>Resume Extraction</h4>
-                            <p>Extracts text from PDF/DOCX.</p>
+                            <h4>Read Resume</h4>
+                            <p>Reads your uploaded file.</p>
                         </div>
                     </div>
                     <div class="workflow-step-item">
                         <span class="step-num">2</span>
                         <div class="step-desc">
-                            <h4>Resume Parsing</h4>
-                            <p>Structures skills & history.</p>
+                            <h4>Analyze Profile</h4>
+                            <p>Understands your skills & history.</p>
                         </div>
                     </div>
                     <div class="workflow-step-item">
                         <span class="step-num">3</span>
                         <div class="step-desc">
-                            <h4>JD Analysis</h4>
-                            <p>Extracts hiring criteria & duties.</p>
+                            <h4>Study Job Details</h4>
+                            <p>Finds what the employer wants.</p>
                         </div>
                     </div>
                     <div class="workflow-step-item">
                         <span class="step-num">4</span>
                         <div class="step-desc">
-                            <h4>ATS Scoring</h4>
-                            <p>Evaluates match percentages.</p>
+                            <h4>Calculate Match Score</h4>
+                            <p>Checks how well you fit the job.</p>
                         </div>
                     </div>
                     <div class="workflow-step-item">
                         <span class="step-num">5</span>
                         <div class="step-desc">
-                            <h4>Gap Analysis</h4>
-                            <p>Identifies deficits & tips.</p>
+                            <h4>Find Missing Skills</h4>
+                            <p>Pinpoints what skills to add.</p>
                         </div>
                     </div>
                     <div class="workflow-step-item">
                         <span class="step-num">6</span>
                         <div class="step-desc">
-                            <h4>Resume Optimization</h4>
-                            <p>Generates targeted resume.</p>
+                            <h4>Improve & Tailor</h4>
+                            <p>Creates a tailored resume for you.</p>
                         </div>
                     </div>
                 </div>
                 
                 <div class="agents-status-card">
-                    <h3>Active AI Agents</h3>
+                    <h3>AI Assistants at Work</h3>
                     <div class="agent-badge-list">
-                        <span class="agent-badge"><span class="dot active"></span> ResumeParser</span>
-                        <span class="agent-badge"><span class="dot active"></span> JDParser</span>
-                        <span class="agent-badge"><span class="dot active"></span> ATSScorer</span>
-                        <span class="agent-badge"><span class="dot active"></span> GapAnalyzer</span>
-                        <span class="agent-badge"><span class="dot active"></span> Optimizer</span>
+                        <span class="agent-badge"><span class="dot active"></span> Profile Reader</span>
+                        <span class="agent-badge"><span class="dot active"></span> Job Description Reader</span>
+                        <span class="agent-badge"><span class="dot active"></span> Match Score Calculator</span>
+                        <span class="agent-badge"><span class="dot active"></span> Skill Finder</span>
+                        <span class="agent-badge"><span class="dot active"></span> Resume Writer</span>
                     </div>
                 </div>
             </section>
@@ -98,12 +98,12 @@
             <section class="panel input-panel" id="inputSection">
                 <div class="panel-header">
                     <span class="icon">📝</span>
-                    <h2>Analyze Resume</h2>
+                    <h2>Enhance Your Resume</h2>
                 </div>
                 <form id="analyzeForm">
                     <!-- Resume Upload -->
                     <div class="form-group">
-                        <label>Upload Resume (PDF or DOCX)</label>
+                        <label>Upload your resume (PDF or Word)</label>
                         <div class="drag-drop-zone" id="dropZone">
                             <input type="file" id="resumeFile" accept=".pdf,.docx" required>
                             <div class="drop-zone-content">
@@ -119,16 +119,17 @@
                             <span class="file-name" id="selectedFileName">resume.pdf</span>
                             <button type="button" class="btn-remove-file" id="btnRemoveFile">&times;</button>
                         </div>
+                        <div id="uploadError" class="upload-error-msg hidden"></div>
                     </div>
 
                     <!-- Job Description Textarea -->
                     <div class="form-group">
-                        <label for="jobDescription">Target Job Description</label>
+                        <label for="jobDescription">Paste the Job Description Here</label>
                         <textarea id="jobDescription" placeholder="Paste the job description or role requirements here..." required></textarea>
                     </div>
 
                     <button type="submit" class="btn-primary" id="btnSubmit">
-                        <span class="btn-text">Run AI Optimization</span>
+                        <span class="btn-text">Improve My Resume Now</span>
                         <span class="btn-glow"></span>
                     </button>
                 </form>
@@ -138,7 +139,7 @@
             <section class="panel progress-panel hidden" id="progressSection">
                 <div class="panel-header">
                     <span class="icon">⚙️</span>
-                    <h2>Agent Pipeline Progress</h2>
+                    <h2>Improving Your Resume...</h2>
                 </div>
                 <div class="progress-steps">
                     <!-- Step 1 -->
@@ -148,8 +149,8 @@
                             <div class="step-line"></div>
                         </div>
                         <div class="step-details">
-                            <h3>1. Resume Extraction</h3>
-                            <p class="step-msg">Extracting plain text from your document...</p>
+                            <h3>1. Reading Resume</h3>
+                            <p class="step-msg">Extracting text from your file...</p>
                         </div>
                     </div>
                     <!-- Step 2 -->
@@ -159,8 +160,8 @@
                             <div class="step-line"></div>
                         </div>
                         <div class="step-details">
-                            <h3>2. Resume Parsing Agent</h3>
-                            <p class="step-msg">Analyzing skills, experience, and certifications...</p>
+                            <h3>2. Analyzing Profile</h3>
+                            <p class="step-msg">Understanding your skills & experience...</p>
                         </div>
                     </div>
                     <!-- Step 3 -->
@@ -170,8 +171,8 @@
                             <div class="step-line"></div>
                         </div>
                         <div class="step-details">
-                            <h3>3. JD Parsing Agent</h3>
-                            <p class="step-msg">Extracting core hiring criteria and duties...</p>
+                            <h3>3. Studying Job Details</h3>
+                            <p class="step-msg">Finding job requirements and duties...</p>
                         </div>
                     </div>
                     <!-- Step 4 -->
@@ -181,8 +182,8 @@
                             <div class="step-line"></div>
                         </div>
                         <div class="step-details">
-                            <h3>4. ATS Scoring Agent</h3>
-                            <p class="step-msg">Evaluating match percentages and keyword relevance...</p>
+                            <h3>4. Calculating Match Score</h3>
+                            <p class="step-msg">Checking how well your profile matches the job...</p>
                         </div>
                     </div>
                     <!-- Step 5 -->
@@ -192,8 +193,8 @@
                             <div class="step-line"></div>
                         </div>
                         <div class="step-details">
-                            <h3>5. Gap Analysis Agent</h3>
-                            <p class="step-msg">Mapping missing keywords and skill deficits...</p>
+                            <h3>5. Finding Missing Skills</h3>
+                            <p class="step-msg">Finding missing skills and recommendations...</p>
                         </div>
                     </div>
                     <!-- Step 6 -->
@@ -202,8 +203,8 @@
                             <div class="step-dot"></div>
                         </div>
                         <div class="step-details">
-                            <h3>6. Resume Optimization Agent</h3>
-                            <p class="step-msg">Drafting an optimized version aligned with the job description...</p>
+                            <h3>6. Improving & Tailoring</h3>
+                            <p class="step-msg">Creating your new tailored resume...</p>
                         </div>
                     </div>
                 </div>
@@ -217,14 +218,17 @@
             <section class="panel results-panel hidden" id="resultsSection">
                 <div class="panel-header">
                     <span class="icon">📊</span>
-                    <h2>Optimization Dashboard</h2>
-                    <button class="btn-secondary" id="btnRestart">Run New Match</button>
+                    <h2>Your Resume Match Report</h2>
+                    <div class="header-action-buttons">
+                        <button class="btn-secondary btn-highlight" id="btnCopyMarkdown">Copy Feedback</button>
+                        <button class="btn-secondary" id="btnRestart">Run New Match</button>
+                    </div>
                 </div>
 
                 <div class="dashboard-grid">
-                    <!-- Left: ATS Score Gauge & breakdown -->
+                    <!-- Left: Score Gauge & breakdown -->
                     <div class="grid-card score-card">
-                        <h3>ATS Match Score</h3>
+                        <h3>Overall Job Match Score</h3>
                         <div class="gauge-container">
                             <svg class="gauge" viewBox="0 0 100 100">
                                 <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
@@ -256,13 +260,13 @@
 
                     <!-- Right: Score Justification -->
                     <div class="grid-card justification-card">
-                        <h3>ATS Assessment Summary</h3>
+                        <h3>Resume Feedback Summary</h3>
                         <p id="justificationText" class="justification-text">Analyzing your resume alignment...</p>
                     </div>
 
                     <!-- Left bottom: Gap Analysis details -->
                     <div class="grid-card gap-analysis-card">
-                        <h3>Gap Analysis & Recommendations</h3>
+                        <h3>What's Missing & How to Fix It</h3>
                         
                         <div class="gap-section">
                             <h4>Missing Keywords</h4>
@@ -288,22 +292,6 @@
                         <div class="gap-section">
                             <h4>Actionable Recommendations</h4>
                             <ul class="recommendation-list" id="recommendationsList"></ul>
-                        </div>
-                    </div>
-
-                    <!-- Right bottom: Resume Viewer (Markdown content) -->
-                    <div class="grid-card optimize-viewer-card">
-                        <div class="viewer-header">
-                            <h3>Optimized Resume Preview</h3>
-                            <div class="action-buttons">
-                                <button class="btn-small" id="btnCopyMarkdown">Copy Markdown</button>
-                                <button class="btn-small btn-highlight" id="btnDownloadDocx">Download Word (.docx)</button>
-                            </div>
-                        </div>
-                        <div class="resume-preview-container">
-                            <div class="resume-preview-body markdown-content" id="optimizedResumeContent">
-                                <!-- Optimized Markdown translated here -->
-                            </div>
                         </div>
                     </div>
 

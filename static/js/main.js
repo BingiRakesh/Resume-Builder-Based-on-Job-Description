@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const fileInfo = document.getElementById('fileInfo');
     const selectedFileName = document.getElementById('selectedFileName');
     const btnRemoveFile = document.getElementById('btnRemoveFile');
+    const uploadError = document.getElementById('uploadError');
     const analyzeForm = document.getElementById('analyzeForm');
     const jobDescriptionInput = document.getElementById('jobDescription');
     const btnSubmit = document.getElementById('btnSubmit');
@@ -14,6 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const progressSection = document.getElementById('progressSection');
     const resultsSection = document.getElementById('resultsSection');
     const loaderFill = document.getElementById('loaderFill');
+    const configPanel = document.getElementById('configPanel');
+    const workspace = document.querySelector('.workspace');
 
     // Dashboard Elements
     const scoreVal = document.getElementById('scoreVal');
@@ -35,10 +38,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Action Buttons
     const btnRestart = document.getElementById('btnRestart');
     const btnCopyMarkdown = document.getElementById('btnCopyMarkdown');
-    const btnDownloadDocx = document.getElementById('btnDownloadDocx');
 
     let selectedFile = null;
     let finalOptimizedResumeMarkdown = '';
+    let feedbackSummaryText = '';
 
     // --- Drag & Drop Handlers ---
     ['dragenter', 'dragover'].forEach(eventName => {
@@ -71,17 +74,58 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    function handleFileSelection(file) {
+    async function handleFileSelection(file) {
         const ext = file.name.split('.').pop().toLowerCase();
         if (ext !== 'pdf' && ext !== 'docx') {
             alert('Unsupported file type. Please upload a PDF or DOCX file.');
             return;
         }
-        selectedFile = file;
-        selectedFileName.textContent = file.name;
+        
+        // Hide previous errors
+        uploadError.classList.add('hidden');
+        
+        // Show validation state in UI
+        selectedFileName.textContent = 'Validating file content...';
         dropZone.classList.add('hidden');
         fileInfo.classList.remove('hidden');
-        resumeFileInput.required = false; // Bypass native HTML validation since we have the file
+        
+        const formData = new FormData();
+        formData.append('resume', file);
+        
+        try {
+            const response = await fetch('/api/validate-resume', {
+                method: 'POST',
+                body: formData
+            });
+            
+            if (!response.ok) {
+                throw new Error('Server validation check failed.');
+            }
+            
+            const data = await response.json();
+            if (!data.valid) {
+                throw new Error(data.error || 'The uploaded file is empty or unreadable.');
+            }
+            
+            // Success: set the selected file and update label
+            selectedFile = file;
+            selectedFileName.textContent = file.name;
+            resumeFileInput.required = false; // Bypass native HTML validation
+        } catch (error) {
+            console.error('Validation failed:', error);
+            
+            // Show error message inline below file drop zone
+            uploadError.textContent = error.message;
+            uploadError.classList.remove('hidden');
+            
+            // Reset files selection on failure
+            selectedFile = null;
+            selectedFileName.textContent = '';
+            fileInfo.classList.add('hidden');
+            dropZone.classList.remove('hidden');
+            resumeFileInput.value = '';
+            resumeFileInput.required = true;
+        }
     }
 
     btnRemoveFile.addEventListener('click', () => {
@@ -89,6 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
         selectedFileName.textContent = '';
         fileInfo.classList.add('hidden');
         dropZone.classList.remove('hidden');
+        uploadError.classList.add('hidden'); // Clear error
         resumeFileInput.value = '';
         resumeFileInput.required = true;
     });
@@ -111,6 +156,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Prep UI transitions
         inputSection.classList.add('hidden');
+        if (configPanel) configPanel.classList.add('hidden');
+        if (workspace) workspace.classList.add('full-width');
         progressSection.classList.remove('hidden');
         resetProgressCards();
         updateLoaderBar(0);
@@ -150,25 +197,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 for (const line of lines) {
                     if (line.trim().startsWith('data: ')) {
                         const rawJson = line.replace(/^data:\s*/, '').trim();
+                        let event;
                         try {
-                            const event = JSON.parse(rawJson);
-                            
-                            // Process event step
-                            handlePipelineStep(event);
-                            
-                            // Cache objects when they successfully land
-                            if (event.step === 'ats_score' && event.status === 'success') {
-                                atsData = event.data;
-                            } else if (event.step === 'gap_analysis' && event.status === 'success') {
-                                gapData = event.data;
-                            } else if (event.step === 'optimize_resume' && event.status === 'success') {
-                                optData = event.data;
-                            } else if (event.step === 'error') {
-                                throw new Error(event.message || 'Pipeline process error.');
-                            }
-
+                            event = JSON.parse(rawJson);
                         } catch (jsonErr) {
-                            console.error('Error parsing stream step:', jsonErr, rawJson);
+                            console.error('Error parsing stream step JSON:', jsonErr, rawJson);
+                            continue;
+                        }
+                        
+                        // Process event step
+                        handlePipelineStep(event);
+                        
+                        // If there's a pipeline error, throw it so the outer catch can alert the user
+                        if (event.step === 'error' || event.status === 'failed') {
+                            throw new Error(event.message || 'Pipeline process error.');
+                        }
+
+                        // Cache objects when they successfully land
+                        if (event.step === 'ats_score' && event.status === 'success') {
+                            atsData = event.data;
+                        } else if (event.step === 'gap_analysis' && event.status === 'success') {
+                            gapData = event.data;
+                        } else if (event.step === 'optimize_resume' && event.status === 'success') {
+                            optData = event.data;
                         }
                     }
                 }
@@ -183,7 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     renderDashboard(atsData, gapData, optData);
                 }, 1000);
             } else {
-                throw new Error('Pipeline completed but failed to generate all required analyses.');
+                throw new Error('The matching process completed but failed to create the final report.');
             }
 
         } catch (error) {
@@ -192,6 +243,8 @@ document.addEventListener('DOMContentLoaded', () => {
             
             // Revert back to input panel so user can try again
             progressSection.classList.add('hidden');
+            if (configPanel) configPanel.classList.remove('hidden');
+            if (workspace) workspace.classList.remove('full-width');
             inputSection.classList.remove('hidden');
         }
     });
@@ -206,12 +259,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 card.setAttribute('data-state', 'pending');
                 const msgEl = card.querySelector('.step-msg');
                 if (msgEl) {
-                    if (step === 'extract') msgEl.textContent = 'Extracting plain text from your document...';
-                    if (step === 'parse_resume') msgEl.textContent = 'Analyzing skills, experience, and education...';
-                    if (step === 'parse_jd') msgEl.textContent = 'Extracting core hiring criteria and duties...';
-                    if (step === 'ats_score') msgEl.textContent = 'Evaluating match percentages and keyword relevance...';
-                    if (step === 'gap_analysis') msgEl.textContent = 'Mapping missing keywords and skill deficits...';
-                    if (step === 'optimize_resume') msgEl.textContent = 'Drafting an optimized version aligned with the job description...';
+                    if (step === 'extract') msgEl.textContent = 'Extracting text from your file...';
+                    if (step === 'parse_resume') msgEl.textContent = 'Understanding your skills & experience...';
+                    if (step === 'parse_jd') msgEl.textContent = 'Finding job requirements and duties...';
+                    if (step === 'ats_score') msgEl.textContent = 'Checking how well your profile matches the job...';
+                    if (step === 'gap_analysis') msgEl.textContent = 'Finding missing skills and recommendations...';
+                    if (step === 'optimize_resume') msgEl.textContent = 'Creating your new tailored resume...';
                 }
             }
         });
@@ -281,7 +334,8 @@ document.addEventListener('DOMContentLoaded', () => {
         keywordScoreVal.textContent = `${kwVal}%`;
 
         // 3. Justification summary text
-        justificationText.textContent = ats.justification || 'No description provided.';
+        feedbackSummaryText = ats.justification || 'No description provided.';
+        justificationText.textContent = feedbackSummaryText;
 
         // 4. Missing Keywords tags
         missingKeywordsContainer.innerHTML = '';
@@ -337,21 +391,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 7. Optimized Resume render from markdown
         finalOptimizedResumeMarkdown = opt.optimized_markdown || '';
-        optimizedResumeContent.innerHTML = parseMarkdown(finalOptimizedResumeMarkdown);
+        if (optimizedResumeContent) {
+            optimizedResumeContent.innerHTML = parseMarkdown(finalOptimizedResumeMarkdown);
+        }
     }
 
     // --- Action Button Handlers ---
     btnRestart.addEventListener('click', () => {
         resultsSection.classList.add('hidden');
+        if (configPanel) configPanel.classList.remove('hidden');
+        if (workspace) workspace.classList.remove('full-width');
         inputSection.classList.remove('hidden');
+        
+        // Clear any validation errors
+        uploadError.classList.add('hidden');
         
         // Clear JD text but keep API key and file selection
         jobDescriptionInput.value = '';
     });
 
     btnCopyMarkdown.addEventListener('click', () => {
-        if (!finalOptimizedResumeMarkdown) return;
-        navigator.clipboard.writeText(finalOptimizedResumeMarkdown).then(() => {
+        if (!feedbackSummaryText) return;
+        navigator.clipboard.writeText(feedbackSummaryText).then(() => {
             const originalText = btnCopyMarkdown.textContent;
             btnCopyMarkdown.textContent = 'Copied!';
             btnCopyMarkdown.style.background = 'var(--accent-emerald)';
@@ -364,41 +425,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    btnDownloadDocx.addEventListener('click', async () => {
-        if (!finalOptimizedResumeMarkdown) return;
-        
-        const originalText = btnDownloadDocx.textContent;
-        btnDownloadDocx.textContent = 'Generating...';
-        
-        try {
-            const response = await fetch('/api/export-docx', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ markdown: finalOptimizedResumeMarkdown })
-            });
-            
-            if (!response.ok) {
-                throw new Error('Failed to generate Word document.');
-            }
-            
-            const blob = await response.blob();
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', 'optimized_resume.docx');
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-        } catch (error) {
-            console.error('Error downloading DOCX:', error);
-            alert('Error generating Word document. Please try again.');
-        } finally {
-            btnDownloadDocx.textContent = originalText;
-        }
-    });
 
     // --- Lightweight Markdown Parser ---
     function parseMarkdown(md) {

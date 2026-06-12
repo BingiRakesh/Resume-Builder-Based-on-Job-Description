@@ -92,7 +92,7 @@ async def run_pipeline(file_bytes: bytes, filename: str, jd_text: str, api_key: 
     """Generator to run the pipeline sequentially and yield status events."""
     try:
         # Step 1: Text Extraction
-        yield f"data: {json.dumps({'step': 'extract', 'status': 'running', 'message': 'Extracting resume text...'})}\n\n"
+        yield f"data: {json.dumps({'step': 'extract', 'status': 'running', 'message': 'Reading your resume file...'})}\n\n"
         await asyncio.sleep(0.5)
 
         ext = filename.split(".")[-1].lower()
@@ -106,53 +106,75 @@ async def run_pipeline(file_bytes: bytes, filename: str, jd_text: str, api_key: 
         if not resume_text.strip():
             raise ValueError("The uploaded resume file appears to be empty or unreadable.")
 
-        yield f"data: {json.dumps({'step': 'extract', 'status': 'success', 'message': f'Extracted {len(resume_text)} characters.'})}\n\n"
+        yield f"data: {json.dumps({'step': 'extract', 'status': 'success', 'message': 'Resume file successfully read.'})}\n\n"
         await asyncio.sleep(0.5)
 
         from agents import ResumeParserAgent, JDParserAgent, ATSScoringAgent, GapAnalysisAgent, ResumeOptimizationAgent
         loop = asyncio.get_event_loop()
 
         # Step 2: Parse Resume
-        yield f"data: {json.dumps({'step': 'parse_resume', 'status': 'running', 'message': 'Resume Parsing Agent: Extracting skills, history, education...'})}\n\n"
+        yield f"data: {json.dumps({'step': 'parse_resume', 'status': 'running', 'message': 'Analyzing your profile details...'})}\n\n"
         resume_agent = ResumeParserAgent(api_key=api_key)
         resume_data = await loop.run_in_executor(None, resume_agent.parse, resume_text)
-        yield f"data: {json.dumps({'step': 'parse_resume', 'status': 'success', 'message': 'Resume structure successfully parsed.', 'data': resume_data})}\n\n"
+        yield f"data: {json.dumps({'step': 'parse_resume', 'status': 'success', 'message': 'Profile details successfully analyzed.', 'data': resume_data})}\n\n"
         await asyncio.sleep(0.5)
 
         # Step 3: Parse JD
-        yield f"data: {json.dumps({'step': 'parse_jd', 'status': 'running', 'message': 'JD Parsing Agent: Extracting required skills & duties...'})}\n\n"
+        yield f"data: {json.dumps({'step': 'parse_jd', 'status': 'running', 'message': 'Reading the job description requirements...'})}\n\n"
         jd_agent = JDParserAgent(api_key=api_key)
         jd_data = await loop.run_in_executor(None, jd_agent.parse, jd_text)
         yield f"data: {json.dumps({'step': 'parse_jd', 'status': 'success', 'message': 'Job description successfully parsed.', 'data': jd_data})}\n\n"
         await asyncio.sleep(0.5)
 
         # Step 4: ATS Score
-        yield f"data: {json.dumps({'step': 'ats_score', 'status': 'running', 'message': 'ATS Scoring Agent: Calculating keyword density & role alignment...'})}\n\n"
+        yield f"data: {json.dumps({'step': 'ats_score', 'status': 'running', 'message': 'Calculating your job match score...'})}\n\n"
         scoring_agent = ATSScoringAgent(api_key=api_key)
         score_data = await loop.run_in_executor(None, scoring_agent.score, resume_data, jd_data)
-        yield f"data: {json.dumps({'step': 'ats_score', 'status': 'success', 'message': 'ATS scoring complete.', 'data': score_data})}\n\n"
+        yield f"data: {json.dumps({'step': 'ats_score', 'status': 'success', 'message': 'Match score successfully calculated.', 'data': score_data})}\n\n"
         await asyncio.sleep(0.5)
 
         # Step 5: Gap Analysis
-        yield f"data: {json.dumps({'step': 'gap_analysis', 'status': 'running', 'message': 'Gap Analysis Agent: Pinpointing missing elements...'})}\n\n"
+        yield f"data: {json.dumps({'step': 'gap_analysis', 'status': 'running', 'message': 'Finding missing skills and keywords...'})}\n\n"
         gap_agent = GapAnalysisAgent(api_key=api_key)
         gap_data = await loop.run_in_executor(None, gap_agent.analyze, resume_data, jd_data)
-        yield f"data: {json.dumps({'step': 'gap_analysis', 'status': 'success', 'message': 'Gap analysis complete.', 'data': gap_data})}\n\n"
+        yield f"data: {json.dumps({'step': 'gap_analysis', 'status': 'success', 'message': 'Missing skills and keywords mapped.', 'data': gap_data})}\n\n"
         await asyncio.sleep(0.5)
 
         # Step 6: Optimization
-        yield f"data: {json.dumps({'step': 'optimize_resume', 'status': 'running', 'message': 'Resume Optimization Agent: Rewriting sections to match JD...'})}\n\n"
+        yield f"data: {json.dumps({'step': 'optimize_resume', 'status': 'running', 'message': 'Writing your tailored resume...'})}\n\n"
         opt_agent = ResumeOptimizationAgent(api_key=api_key)
         optimized_markdown = await loop.run_in_executor(None, opt_agent.optimize, resume_data, jd_data, gap_data)
-        yield f"data: {json.dumps({'step': 'optimize_resume', 'status': 'success', 'message': 'Resume optimization complete.', 'data': {'optimized_markdown': optimized_markdown}})}\n\n"
+        yield f"data: {json.dumps({'step': 'optimize_resume', 'status': 'success', 'message': 'Tailored resume draft complete.', 'data': {'optimized_markdown': optimized_markdown}})}\n\n"
         await asyncio.sleep(0.5)
 
         # Complete
-        yield f"data: {json.dumps({'step': 'complete', 'status': 'success', 'message': 'Optimization pipeline finished successfully!'})}\n\n"
+        yield f"data: {json.dumps({'step': 'complete', 'status': 'success', 'message': 'Your resume was successfully improved!'})}\n\n"
 
     except Exception as e:
         logger.error(f"Pipeline error: {str(e)}")
         yield f"data: {json.dumps({'step': 'error', 'status': 'failed', 'message': f'Pipeline failed: {str(e)}'})}\n\n"
+
+@app.post("/api/validate-resume")
+async def validate_resume(resume: UploadFile = File(...)):
+    try:
+        file_bytes = await resume.read()
+        filename = resume.filename
+        ext = filename.split(".")[-1].lower()
+        
+        if ext == "pdf":
+            resume_text = extract_text_from_pdf(file_bytes)
+        elif ext == "docx":
+            resume_text = extract_text_from_docx(file_bytes)
+        else:
+            return {"valid": False, "error": f"Unsupported file format: .{ext}."}
+            
+        if not resume_text or not resume_text.strip():
+            return {"valid": False, "error": "The uploaded resume file appears to be empty or unreadable."}
+            
+        return {"valid": True}
+    except Exception as e:
+        logger.error(f"Validation error: {str(e)}")
+        return {"valid": False, "error": f"Failed to read file: {str(e)}"}
 
 @app.post("/api/analyze")
 async def analyze_resume(
