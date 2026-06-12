@@ -1,0 +1,29 @@
+# Environment variables (contains sensitive API keys)
+.env
+
+# Python caching
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE files
+.vscode/
+.idea/
+
+# Local logs and output files
+*.log
+*.docx
+*.md
+!README.md
+!walkthrough.md
+!implementation_plan.md
+!task.md
